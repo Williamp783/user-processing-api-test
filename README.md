@@ -1,51 +1,135 @@
 # User Data Processing API
 
-## Descrição
+## Sobre o projeto
 
-Este teste tem como objetivo avaliar:
+Este projeto foi feito para receber um arquivo `.json` com usuarios ficticios, processar os dados e salvar no banco.
 
-- Boas práticas de programação
-- Organização e estruturação de código
-- Performance da aplicação
-- Clareza na documentação
+Depois disso, a API permite buscar um usuario pelo ID.
 
----
-
-## Objetivo
-
-Este repositório contém um arquivo `.json` com aproximadamente **32.000 usuários fictícios**.
-
-O objetivo do projeto é desenvolver uma **REST API** capaz de:
-
-1. Receber um arquivo `.json` via `form-data`;
-2. Processar e persistir os dados conforme os requisitos definidos;
-3. Disponibilizar os dados processados para consulta através de endpoints.
-
----
-
-## Requisitos Funcionais
-
-### 1. Recebimento do arquivo `.json`
-
-- O arquivo `mock-data.json` deverá ser enviado utilizando `form-data`;
-- Após o recebimento, a API deverá:
-  - Processar seu conteúdo;
-  - Armazenar todos os usuários no banco de dados.
-
-#### Dados obrigatórios a serem armazenados:
+Os campos obrigatorios armazenados sao:
 
 - `id`
 - `first_name`
 - `last_name`
 - `email`
 
----
+## Tecnologias usadas
 
-### 2. Busca individual de usuário
+- Node.js
+- Express
+- Multer
+- SQLite3
+- Nodemon
+- Docker
 
-- A API deverá disponibilizar um endpoint para consulta de um usuário específico;
-- O **ID do usuário** deverá ser utilizado como parâmetro na URL;
-- A resposta deverá ser retornada no formato JSON conforme o exemplo abaixo:
+## Como o projeto foi organizado
+
+Eu separei o projeto em camadas para ficar mais facil de entender e manter:
+
+- `routers`: define as rotas
+- `controllers`: recebe a requisicao e monta a resposta
+- `services`: faz o processamento do arquivo e consulta no banco
+- `banco`: faz a conexao com o SQLite e cria a tabela
+
+## Pre-requisitos
+
+Para rodar localmente:
+
+- Node.js 20 ou superior
+- npm
+
+Para rodar com Docker:
+
+- Docker Desktop
+
+## Instalacao
+
+No terminal:
+
+```bash
+cd api
+npm install
+```
+
+## Como executar localmente
+
+Modo desenvolvimento:
+
+```bash
+cd api
+npm run dev
+```
+
+Modo normal:
+
+```bash
+cd api
+npm start
+```
+
+A aplicacao sobe em:
+
+```txt
+http://localhost:3000
+```
+
+## Como executar com Docker
+
+```bash
+cd api
+docker compose up --build
+```
+
+Para parar:
+
+```bash
+docker compose down
+```
+
+Com Docker a API tambem fica disponivel em:
+
+```txt
+http://localhost:3000
+```
+
+Os endpoints usados com Docker sao os mesmos do modo local.
+
+## Banco de dados
+
+Foi usado SQLite porque para esse teste ele resolve bem e e simples de rodar.
+
+- o banco e criado automaticamente
+- a tabela `usuarios` tambem e criada automaticamente
+- o arquivo do banco fica em `api/data.sqlite`
+
+Observacao:
+
+No arquivo `mock-data.json` o identificador vem como `_id`, mas durante a importacao ele e salvo como `id` no banco para seguir o formato pedido no teste.
+
+## Endpoints
+
+### Importar usuarios
+
+- Metodo: `POST`
+- URL: `/usuarios/importar`
+- Envio: `form-data`
+- Campo do arquivo: `arquivo`
+
+Exemplo de resposta:
+
+```json
+{
+  "mensagem": "Importado com sucesso",
+  "total": 32828
+}
+```
+
+### Buscar usuario por ID
+
+- Metodo: `GET`
+- URL: `/usuarios/:id`
+
+Exemplo de resposta:
 
 ```json
 {
@@ -58,55 +142,53 @@ O objetivo do projeto é desenvolver uma **REST API** capaz de:
 }
 ```
 
----
+## Como testar
 
-## Endpoints
+### Importacao com cURL
 
-> A nomenclatura dos endpoints fica a critério do desenvolvedor, porém deve ser devidamente documentada.
+No PowerShell:
 
-Endpoints esperados:
+```bash
+curl.exe -X POST http://localhost:3000/usuarios/importar -F "arquivo=@../mock-data.json"
+```
 
-- Endpoint para recebimento e processamento do arquivo `.json`
-- Endpoint para busca individual de usuário por ID
+### Busca por ID com cURL
 
----
+```bash
+curl.exe http://localhost:3000/usuarios/5df38f6e695566a48211da8f
+```
 
-## Requisitos Técnicos
+## Como testar no Postman
 
-- A linguagem de programação é de livre escolha;
-- Todos os arquivos da API deverão estar dentro do diretório `api`;
-- Não é necessária autenticação de usuário;
-- A nomenclatura dos endpoints fica a critério do desenvolvedor, porém deve ser devidamente documentada;
-- A aplicação deverá conter instruções claras para execução local do projeto, sendo recomendado a utilizar Docker para melhor controle do ambiente.
+### Importar arquivo
 
----
+1. Criar uma requisicao `POST`
+2. Usar a URL `http://localhost:3000/usuarios/importar`
+3. Ir em `Body`
+4. Selecionar `form-data`
+5. Criar um campo com o nome `arquivo`
+6. Trocar o tipo do campo para `File`
+7. Selecionar o arquivo `mock-data.json`
 
-## Critérios de Avaliação
+### Buscar usuario
 
-- Organização da estrutura do projeto
-- Clareza e padronização do código
-- Tratamento de erros
-- Validação de dados
-- Performance no processamento do arquivo
-- Documentação da API
-- Boas práticas (ex: separação de camadas, uso de padrões, etc.)
+1. Criar uma requisicao `GET`
+2. Usar a URL `http://localhost:3000/usuarios/5df38f6e695566a48211da8f`
 
----
+## Validacoes e tratamento de erros
 
-## Execução do Projeto
+Alguns tratamentos que foram feitos:
 
-O projeto deverá conter um `README.md` com:
+- valida se o arquivo foi enviado
+- valida se o arquivo e um JSON valido
+- valida se o conteudo e uma lista
+- ignora registros sem os campos obrigatorios
+- trata erros de banco
+- retorna `404` quando o usuario nao existe
+- remove o arquivo temporario depois da importacao
 
-- Pré-requisitos
-- Passo a passo para instalação
-- Como executar a aplicação localmente
-- Como testar os endpoints
-- Exemplos de requisições (ex: via cURL ou Postman)
+## Observacoes finais
 
-## Entrega
-
-1. Clique no botão **"Use this template"** no topo deste repositório e crie um **repositório privado** com o projeto.
-2. Após a conclusão do desenvolvimento, adicione o usuário **`LucasESchuster`** como colaborador do seu repositório (Settings → Collaborators → Add people).
-3. Envie o **link do seu repositório** para avaliação.
-
-> ⚠️ **Importante:** Não faça um fork deste repositório. Utilize o botão "Use this template" para garantir que seu código fique privado e não seja visível para outros candidatos.
+- O projeto foi feito sem autenticacao, como pedido no teste.
+- A ideia foi manter a API simples, organizada e facil de entender.
+- A importacao do arquivo e a busca por ID foram testadas localmente com Postman e cURL, e tambem em execucao com Docker.

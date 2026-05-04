@@ -1,0 +1,12 @@
+services:
+  api:
+    build:
+      context: .
+    container_name: user-data-processing-api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data.sqlite:/app/data.sqlite
+    environment:
+      PORT: 3000
